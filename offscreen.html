@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>视频翻译字幕 · 音频处理</title>
+  </head>
+  <body>
+    <!--
+      这个页面没有可见界面，仅用于在 MV3 中承载 Web Audio / getUserMedia。
+      Service Worker 通过 chrome.offscreen.createDocument 创建它。
+    -->
+    <script type="module" src="offscreen.js"></script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>本地测试视频 · Video Live Translator</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="top">
+        <div class="brand">
+          <span class="dot"></span>
+          <span>LOCAL TEST PLAYER</span>
+        </div>
+        <a class="back" href="#" id="reload">重新加载</a>
+      </header>
+
+      <section class="player" id="player">
+        <canvas id="stage" width="1280" height="720"></canvas>
+        <div class="player-ui">
+          <div class="badge">测试画面 · 声音来自本地语音文件</div>
+          <button id="playBtn" class="play-btn" type="button">▶ 播放测试音频</button>
+          <div class="hint" id="playHint">点击播放，然后点击浏览器工具栏里的插件图标开始翻译</div>
+        </div>
+        <div class="progress"><span id="progressBar"></span></div>
+      </section>
+
+      <div class="meta">
+        <div>
+          <h1>实时字幕测试页</h1>
+          <p>这段 30 秒的英文旁白会循环播放，用来验证「音频捕获 → 语音识别 → 大模型翻译 → 字幕覆盖」的完整链路。</p>
+        </div>
+        <div class="time" id="timeLabel">00:00 / 00:30</div>
+      </div>
+
+      <section class="setup">
+        <h2>本地联调步骤</h2>
+        <ol>
+          <li>在项目根目录运行 <code>node tools/mock-api.mjs</code>（或填写真实 API）。</li>
+          <li>插件设置里把 ASR / LLM 地址都填 <code>http://127.0.0.1:8787/v1/...</code>，API Key 随便填 <code>mock</code>。</li>
+          <li>回到本页播放音频，点击插件图标 → 开始翻译。约 5~10 秒后出现字幕。</li>
+        </ol>
+        <p class="note">Mock 服务会按顺序返回固定句子，因此字幕内容与真实语音不完全对应，这是正常现象。换成真实 ASR 后即可准确识别。</p>
+      </section>
+    </main>
+
+    <audio id="audio" src="test-speech.m4a" loop preload="auto"></audio>
+    <script src="app.js"></script>
+  </body>
+</html>

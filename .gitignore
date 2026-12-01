@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Local secrets / environment
+.env
+.env.local
+.env.*.local
+
+# Local logs
+*.log

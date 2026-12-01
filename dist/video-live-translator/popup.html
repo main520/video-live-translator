@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>视频实时翻译字幕</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="hero">
+        <img class="logo" src="icons/icon48.png" alt="" width="40" height="40" />
+        <div class="hero-text">
+          <h1>视频实时翻译</h1>
+          <p id="tabLabel">当前标签页</p>
+        </div>
+        <button id="settingsBtn" class="icon-btn" type="button" title="打开设置" aria-label="打开设置">⚙</button>
+      </header>
+
+      <main>
+        <div id="setupWarning" class="notice" hidden>
+          <div class="notice-icon">!</div>
+          <div class="notice-body">
+            <strong>还差一步</strong>
+            <p id="setupMessage">请先填写语音识别与大模型接口。</p>
+            <button id="setupBtn" class="link-btn" type="button">去设置 →</button>
+          </div>
+        </div>
+
+        <section class="status-card">
+          <div class="status-main">
+            <span id="statusDot" class="status-dot" aria-hidden="true"></span>
+            <div class="status-copy">
+              <div id="statusText" class="status-text">准备就绪</div>
+              <div id="statusSub" class="status-sub">捕获当前标签页声音，生成双语字幕</div>
+            </div>
+          </div>
+          <button id="toggleBtn" class="primary-btn" type="button">开始翻译</button>
+          <div id="errorBox" class="error-box" hidden></div>
+        </section>
+
+        <section class="quick-card">
+          <div class="field">
+            <label for="targetLanguage">翻译成</label>
+            <select id="targetLanguage"></select>
+          </div>
+
+          <div class="quick-row">
+            <label class="check">
+              <input id="showOriginal" type="checkbox" />
+              <span class="check-box" aria-hidden="true"></span>
+              <span>显示原文</span>
+            </label>
+
+            <label class="range-field" for="fontSize">
+              <span>字号</span>
+              <input id="fontSize" type="range" min="16" max="60" step="1" />
+              <span id="fontSizeValue" class="range-value">30</span>
+            </label>
+          </div>
+        </section>
+
+        <p class="privacy-note">
+          仅捕获当前标签页音频。音频发送到你配置的语音识别接口，识别文本发送到翻译接口；插件本身不上传、不保存。
+        </p>
+      </main>
+
+      <footer class="footer">
+        <button id="openOptions" class="footer-link" type="button">全部设置</button>
+        <span id="versionLabel" class="version"></span>
+      </footer>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

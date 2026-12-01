@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>视频实时翻译字幕 · 设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="" width="38" height="38" />
+        <div class="brand-copy">
+          <h1>视频实时翻译字幕</h1>
+          <p>设置 · Chrome / Edge</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="saveState" class="save-state">已保存</span>
+        <button id="saveTop" class="btn btn-primary" type="submit" form="settingsForm">保存设置</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <nav class="nav" aria-label="设置导航">
+          <a href="#quickstart" class="nav-link">快速开始</a>
+          <a href="#asr" class="nav-link">语音识别</a>
+          <a href="#llm" class="nav-link">大模型翻译</a>
+          <a href="#overlay" class="nav-link">字幕外观</a>
+          <a href="#advanced" class="nav-link">识别调优</a>
+          <a href="#about" class="nav-link">隐私与说明</a>
+        </nav>
+        <div class="sidebar-note">
+          <strong>提示</strong>
+          <p>先保存设置，再打开视频网页点击插件图标开始。API Key 只保存在本机浏览器。</p>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="quickstart" class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow">REAL-TIME VIDEO TRANSLATION</span>
+            <h2>把视频声音变成双语字幕</h2>
+            <p>插件捕获当前标签页的音频，先调用语音识别接口转成文字，再调用大模型 API 翻译，最后把字幕覆盖在视频上。</p>
+          </div>
+          <ol class="steps">
+            <li><span>1</span><div><strong>配置语音识别</strong><p>OpenAI Whisper、Groq 或任何 OpenAI 兼容接口。</p></div></li>
+            <li><span>2</span><div><strong>配置翻译大模型</strong><p>DeepSeek、OpenAI、硅基流动或本地 Ollama。</p></div></li>
+            <li><span>3</span><div><strong>播放视频并开始</strong><p>点击扩展图标，选择目标语言，点“开始翻译”。</p></div></li>
+          </ol>
+        </section>
+
+        <form id="settingsForm" novalidate>
+          <!-- ============================================================ ASR -->
+          <section id="asr" class="card">
+            <div class="card-head">
+              <div>
+                <span class="step-badge">01</span>
+                <h2>语音识别</h2>
+                <p>接收标签页音频，输出原始文字。必须兼容 OpenAI 的 <code>/audio/transcriptions</code> 协议。</p>
+              </div>
+              <span class="pill">ASR</span>
+            </div>
+
+            <div class="grid two">
+              <div class="field">
+                <label for="asrPreset">服务商预设</label>
+                <select id="asrPreset"></select>
+                <p id="asrPresetHint" class="hint"></p>
+              </div>
+              <div class="field">
+                <label for="asrLanguage">识别语言</label>
+                <select id="asrLanguage"></select>
+                <p class="hint">不确定就选“自动检测”。指定语言通常更准、更快。</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="asrEndpoint">接口地址 <span class="req">完整 URL</span></label>
+              <input id="asrEndpoint" type="url" spellcheck="false" placeholder="https://api.openai.com/v1/audio/transcriptions" />
+              <p class="hint">要填到 <code>/audio/transcriptions</code> 这一层，不要只填域名。</p>
+            </div>
+
+            <div class="grid two">
+              <div class="field">
+                <label for="asrKey">API Key</label>
+                <div class="secret-row">
+                  <input id="asrKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+                  <button class="btn btn-ghost secret-toggle" type="button" data-target="asrKey">显示</button>
+                </div>
+                <p class="hint">本地 Whisper / 自建服务可留空。</p>
+              </div>
+              <div class="field">
+                <label for="asrModel">模型名</label>
+                <input id="asrModel" type="text" spellcheck="false" placeholder="whisper-1" />
+                <p class="hint">例如 whisper-1、whisper-large-v3-turbo、FunAudioLLM/SenseVoiceSmall。</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="asrPrompt">识别提示词 <span class="optional">可选</span></label>
+              <textarea id="asrPrompt" rows="2" maxlength="900" placeholder="例如：这是一段关于人工智能的中文播客，包含 Sam Altman、OpenAI 等专有名词。"></textarea>
+              <p class="hint">写上人名、产品名、术语，能减少听错；部分服务商可能忽略此参数。</p>
+            </div>
+
+            <div class="inline-links">
+              <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">OpenAI Key</a>
+              <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq Key</a>
+              <a href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noreferrer">硅基流动 Key</a>
+            </div>
+          </section>
+
+          <!-- ============================================================ LLM -->
+          <section id="llm" class="card">
+            <div class="card-head">
+              <div>
+                <span class="step-badge">02</span>
+                <h2>大模型翻译</h2>
+                <p>把识别文本翻译成目标语言。兼容 OpenAI 的 <code>/chat/completions</code> 协议。</p>
+              </div>
+              <span class="pill">LLM</span>
+            </div>
+
+            <label class="switch-line">
+              <input id="llmEnabled" type="checkbox" />
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span>
+                <strong>启用大模型翻译</strong>
+                <small>关闭后只显示语音识别原文，不产生翻译请求。</small>
+              </span>
+            </label>
+
+            <div class="grid two">
+              <div class="field">
+                <label for="llmPreset">服务商预设</label>
+                <select id="llmPreset"></select>
+                <p id="llmPresetHint" class="hint"></p>
+              </div>
+              <div class="field">
+                <label for="targetLanguage">目标语言</label>
+                <input id="targetLanguage" type="text" list="targetLanguages" spellcheck="false" placeholder="简体中文" />
+                <datalist id="targetLanguages"></datalist>
+                <p class="hint">可以直接输入预设之外的语言，例如“粤语”。</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="llmEndpoint">接口地址 <span class="req">完整 URL</span></label>
+              <input id="llmEndpoint" type="url" spellcheck="false" placeholder="https://api.deepseek.com/chat/completions" />
+              <p class="hint">要填到 <code>/chat/completions</code> 这一层。</p>
+            </div>
+
+            <div class="grid two">
+              <div class="field">
+                <label for="llmKey">API Key</label>
+                <div class="secret-row">
+                  <input id="llmKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+                  <button class="btn btn-ghost secret-toggle" type="button" data-target="llmKey">显示</button>
+                </div>
+                <p class="hint">Ollama / LM Studio 等本地服务可留空。</p>
+              </div>
+              <div class="field">
+                <label for="llmModel">模型名</label>
+                <input id="llmModel" type="text" spellcheck="false" placeholder="deepseek-chat" />
+                <p class="hint">例如 deepseek-chat、gpt-4o-mini、qwen2.5:7b。</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="customPrompt">翻译偏好 <span class="optional">可选</span></label>
+              <textarea id="customPrompt" rows="3" maxlength="2000" placeholder="例如：把“token”统一翻译为“词元”；语气保持轻松；中文字幕每行不超过 20 字。"></textarea>
+              <p class="hint">会追加到系统提示词。不要在这里填 API Key。</p>
+            </div>
+
+            <div class="test-panel">
+              <div class="test-head">
+                <div>
+                  <strong>测试翻译接口</strong>
+                  <p>用当前表单里的配置发送一句英文，不会保存设置。</p>
+                </div>
+                <button id="testBtn" class="btn btn-secondary" type="button">测试翻译</button>
+              </div>
+              <div id="testResult" class="test-result" hidden></div>
+            </div>
+
+            <div class="inline-links">
+              <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">DeepSeek Key</a>
+              <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">OpenAI Key</a>
+              <a href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noreferrer">硅基流动 Key</a>
+            </div>
+          </section>
+
+          <!-- ======================================================== OVERLAY -->
+          <section id="overlay" class="card">
+            <div class="card-head">
+              <div>
+                <span class="step-badge">03</span>
+                <h2>字幕外观</h2>
+                <p>这些设置会立即同步到已打开的字幕层。</p>
+              </div>
+              <span class="pill">UI</span>
+            </div>
+
+            <div class="grid two">
+              <div class="field">
+                <label for="fontSize">译文字号 <output id="fontSizeOut" for="fontSize">30px</output></label>
+                <input id="fontSize" type="range" min="16" max="60" step="1" />
+                <p class="hint">字幕层也可以直接用鼠标拖动位置，双击顶部复位。</p>
+              </div>
+              <div class="field">
+                <label for="opacity">背景不透明度 <output id="opacityOut" for="opacity">92%</output></label>
+                <input id="opacity" type="range" min="0.3" max="1" step="0.01" />
+                <p class="hint">视频画面较亮时，可以适当调高。</p>
+              </div>
+            </div>
+
+            <label class="switch-line">
+              <input id="showOriginal" type="checkbox" />
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span>
+                <strong>显示原文</strong>
+                <small>在译文上方显示一行较小的识别原文，方便对照学习。</small>
+              </span>
+            </label>
+          </section>
+
+          <!-- ======================================================= ADVANCED -->
+          <section id="advanced" class="card">
+            <div class="card-head">
+              <div>
+                <span class="step-badge">04</span>
+                <h2>识别调优</h2>
+                <p>通常保持默认即可。调整会影响延迟、费用与断句准确度。</p>
+              </div>
+              <button id="resetCapture" class="btn btn-ghost" type="button">恢复默认</button>
+            </div>
+
+            <div class="grid two">
+              <div class="field">
+                <label for="segmentMinMs">最短片段 <output id="segmentMinOut" for="segmentMinMs">2.5s</output></label>
+                <input id="segmentMinMs" type="range" min="1500" max="6000" step="100" />
+                <p class="hint">太短会把词切断，太长会增加延迟。</p>
+              </div>
+              <div class="field">
+                <label for="segmentMaxMs">最长片段 <output id="segmentMaxOut" for="segmentMaxMs">7s</output></label>
+                <input id="segmentMaxMs" type="range" min="3000" max="15000" step="500" />
+                <p class="hint">连续说话时到达该长度会强制断句。</p>
+              </div>
+              <div class="field">
+                <label for="silenceMs">静音断句 <output id="silenceOut" for="silenceMs">450ms</output></label>
+                <input id="silenceMs" type="range" min="200" max="1500" step="50" />
+                <p class="hint">检测到连续静音多久后提交这一段。</p>
+              </div>
+              <div class="field">
+                <label for="vadThresholdDb">静音阈值 <output id="vadOut" for="vadThresholdDb">-45 dB</output></label>
+                <input id="vadThresholdDb" type="range" min="-70" max="-20" step="1" />
+                <p class="hint">环境噪声大时调高（如 -35），安静时调低。</p>
+              </div>
+              <div class="field">
+                <label for="minSpeechRatio">最少语音占比 <output id="ratioOut" for="minSpeechRatio">5%</output></label>
+                <input id="minSpeechRatio" type="range" min="0" max="0.3" step="0.01" />
+                <p class="hint">低于该比例直接丢弃，避免把纯音乐上传。</p>
+              </div>
+            </div>
+
+            <div class="callout">
+              <strong>费用提示</strong>
+              <p>每段音频都会调用一次语音识别，每段文本调用一次翻译。片段越短，请求次数越多；片段越长，字幕延迟越高。</p>
+            </div>
+          </section>
+
+          <!-- =========================================================== ABOUT -->
+          <section id="about" class="card">
+            <div class="card-head">
+              <div>
+                <span class="step-badge">05</span>
+                <h2>隐私与说明</h2>
+                <p>插件本身不运营服务器，也不收集任何数据。</p>
+              </div>
+              <span class="pill">INFO</span>
+            </div>
+
+            <div class="about-grid">
+              <div>
+                <h3>数据流</h3>
+                <ul class="plain-list">
+                  <li>标签页音频 → 你配置的语音识别接口</li>
+                  <li>识别出的文字 → 你配置的大模型接口</li>
+                  <li>字幕 → 仅显示在当前网页</li>
+                  <li>API Key → 仅存于 <code>chrome.storage.local</code></li>
+                </ul>
+              </div>
+              <div>
+                <h3>权限用途</h3>
+                <ul class="plain-list">
+                  <li><code>tabCapture</code>：捕获当前标签页声音</li>
+                  <li><code>offscreen</code>：后台运行音频处理</li>
+                  <li><code>storage</code>：保存设置</li>
+                  <li><code>scripting</code>：在已打开的页面补注入字幕层</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout warm">
+              <strong>已知限制</strong>
+              <p>网站直接让 <code>&lt;video&gt;</code> 元素全屏时，浏览器不允许任何 DOM 覆盖在视频上，此时字幕不可见；请使用网站自己的“网页全屏 / 剧场模式”，或退出原生全屏。DRM 视频、静音标签页、浏览器内部页面也无法正常识别。</p>
+            </div>
+
+            <p class="version-line">当前版本 <span id="version"></span> · 源码可读、无远程代码、无统计分析。</p>
+          </section>
+
+          <div class="save-row">
+            <div>
+              <strong>修改后记得保存</strong>
+              <p>保存后已运行的会话会自动使用新的翻译设置。</p>
+            </div>
+            <div class="save-actions">
+              <button id="resetAll" class="btn btn-ghost" type="button">恢复全部默认</button>
+              <button id="saveBottom" class="btn btn-primary" type="submit">保存设置</button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "video-live-translator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome/Edge MV3 extension: real-time tab audio transcription and LLM translation subtitles.",
+  "license": "MIT",
+  "author": "main520",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/main520/video-live-translator.git"
+  },
+  "homepage": "https://github.com/main520/video-live-translator#readme",
+  "bugs": {
+    "url": "https://github.com/main520/video-live-translator/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "icons": "python3 tools/make-icons.py",
+    "package": "node tools/package.mjs"
+  }
+}
